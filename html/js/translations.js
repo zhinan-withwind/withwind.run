@@ -1,6 +1,7 @@
 // Language translations
 const translations = {
     zh: {
+        'zhaoyou-desc': '她为一座即将拆除的泳池拍照。照釉想留下的，却是灰砖上的一点反光。',
         'xianchun-desc': '他替她带回一条好消息。那条狗却认出了另一个人。',
         'xiangye-desc': '那一个错字，她已经改过三次。',
         'zhenliu-desc': '她不会回答。他却把每一个夜晚，留给了她。',
@@ -72,6 +73,7 @@ const translations = {
         'exp6-desc': '创立知南信息科技有限公司，从事AI方面的研究与开发'
     },
     en: {
+        'zhaoyou-desc': 'She photographs a swimming pool about to be demolished. Zhao You wants to keep a faint reflection on a gray tile.',
         'xianchun-desc': 'He brought her good news. The dog recognized someone else.',
         'xiangye-desc': 'She had corrected that same mistake three times.',
         'zhenliu-desc': 'She could not answer. He kept giving her his nights.',

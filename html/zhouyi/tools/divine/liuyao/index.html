@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh.js"></script>
+    <script src="dayan-gua.js" defer></script>
 </head>
 <body class="bg-white min-h-screen p-4 text-gray-900">
     <main class="pt-28 flex items-center justify-center">
@@ -21,6 +22,7 @@
         <!-- 标题 -->
         <div class="text-center">
             <h1 class="text-2xl font-bold text-gray-800">六爻起卦</h1>
+            <a class="mt-3 inline-block text-sm text-gray-700 underline" href="dayan.html">大衍筮法起卦 →</a>
         </div>
 
         <!-- 起卦时间 -->
@@ -33,7 +35,11 @@
 
         <!-- 卦象选择 -->
         <div class="space-y-4">
-            <h2 class="text-lg font-medium text-gray-700">摇卦</h2>
+            <h2 id="hexagram-heading" class="text-lg font-medium text-gray-700">摇卦</h2>
+            <div id="dayan-result" class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 space-y-2" role="status" hidden>
+                <p>已带回大衍筮法起卦结果，六爻按自下而上的顺序填入。</p>
+                <p id="dayan-gua-links" class="flex flex-wrap gap-x-4 gap-y-1"></p>
+            </div>
             <div id="hexagrams-list" class="space-y-3">
                 <!-- 卦爻将通过 JavaScript 动态生成 -->
             </div>
@@ -66,6 +72,19 @@
             ];
 
             const hexagramsList = document.getElementById('hexagrams-list');
+            const hexagramHeading = document.getElementById('hexagram-heading');
+            const dayanResult = document.getElementById('dayan-result');
+            const params = new URLSearchParams(window.location.search);
+            const dayan = params.get('dayan') ?? '';
+            const imported = /^[6-9]{6}$/.test(dayan);
+            const epoch = params.get('castTime') ?? '';
+            const castingDate = imported && /^\d{13}$/.test(epoch) ? new Date(Number(epoch)) : new Date();
+            const yaoOptions = imported ? GUA_YAO_OPTIONS.map(option => {
+                const value = Number(option.value);
+                if (!value) return option;
+                const suffix = isMoving(value) ? '（动爻）' : '';
+                return { ...option, text: `${value} · ${LINE_NAMES[value]}${suffix}` };
+            }) : GUA_YAO_OPTIONS;
             const messageBox    = document.getElementById('messageBox');
             const messageText   = document.getElementById('messageText');
             const closeButton   = document.getElementById('closeButton');
@@ -74,7 +93,7 @@
             let hexagramSelections = {};
 
             // 动态生成六爻选择界面
-            const yaos = ['第一次摇卦', '第二次摇卦', '第三次摇卦', '第四次摇卦', '第五次摇卦', '第六次摇卦'];
+            const yaos = imported ? POSITIONS : ['第一次摇卦', '第二次摇卦', '第三次摇卦', '第四次摇卦', '第五次摇卦', '第六次摇卦'];
             yaos.forEach((yaoName, index) => {
                 const yaoDiv = document.createElement('div');
                 yaoDiv.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
@@ -82,7 +101,7 @@
                     <label class="text-gray-600 text-sm font-medium">${yaoName}</label>
                     <div class="relative w-72">
                         <select id="yao-${index}" class="appearance-none w-full cursor-pointer rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-black/20">
-                            ${GUA_YAO_OPTIONS.map(option => `<option value="${option.value}">${option.text}</option>`).join('')}
+                            ${yaoOptions.map(option => `<option value="${option.value}">${option.text}</option>`).join('')}
                         </select>
                     </div>
                 `;
@@ -90,16 +109,36 @@
 
                 // 监听选择变化并更新状态
                 const selectElement = yaoDiv.querySelector('select');
+                if (imported) selectElement.value = dayan[index];
                 selectElement.addEventListener('change', (e) => {
                     hexagramSelections[yaoName] = e.target.value;
+                    if (imported) {
+                        dayanResult.hidden = true;
+                        hexagramHeading.textContent = '卦爻';
+                    }
                 });
             });
+
+            if (imported) {
+                hexagramHeading.textContent = '卦爻结果';
+                const lines = Array.from(dayan, Number);
+                const links = document.getElementById('dayan-gua-links');
+                for (const changed of [false, true]) {
+                    const { name, number } = getHexagram(lines, changed);
+                    const link = document.createElement('a');
+                    link.href = `../../../hexagrams/${number}.html`;
+                    link.className = 'underline';
+                    link.textContent = `${changed ? '变卦' : '本卦'} ${name}卦 ↗`;
+                    links.append(link);
+                }
+                dayanResult.hidden = false;
+            }
 
             // 初始化 flatpickr 日期时间选择器
             const flatpickrInstance = flatpickr("#datetimePicker", {
                 enableTime: true,
                 dateFormat: "Y-m-d H:i",
-                defaultDate: new Date(),
+                defaultDate: castingDate,
                 locale: 'zh'
             });
 
