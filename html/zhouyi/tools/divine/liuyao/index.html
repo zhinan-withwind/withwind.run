@@ -2,186 +2,76 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>六爻起卦界面</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>六爻起卦 | WithWind</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" onload="document.documentElement.classList.add('site-styles')">
+    <link rel="stylesheet" href="liuyao.css">
+    <script src="liuyao-core.js" defer></script>
     <script src="dayan-gua.js" defer></script>
+    <script src="liuyao-page.js" defer></script>
+    <script src="../../../../js/translations.js" defer></script>
+    <script src="../../../../js/navigation.js" defer></script>
+    <script src="../../../../js/common.js" defer></script>
 </head>
-<body class="bg-white min-h-screen p-4 text-gray-900">
-    <main class="pt-28 flex items-center justify-center">
+<body>
+    <main class="liuyao-page">
+        <header class="liuyao-intro">
+            <h1>六爻起卦</h1>
+        </header>
 
-
-
-
-
-    <div class="max-w-lg w-full p-6 bg-white rounded-2xl shadow-xl space-y-8">
-        <!-- 标题 -->
-        <div class="text-center">
-            <h1 class="text-2xl font-bold text-gray-800">六爻起卦</h1>
-            <a class="mt-3 inline-block text-sm text-gray-700 underline" href="dayan.html">大衍筮法起卦 →</a>
-        </div>
-
-        <!-- 起卦时间 -->
-        <div class="space-y-4">
-            <div class="flex items-center justify-between text-lg font-medium text-gray-700">
-                <span class="mr-2">起卦时间 (公历)</span>
-                <label for="datetimePicker"></label><input type="text" id="datetimePicker" class="picker-select w-40 text-right rounded-md border border-gray-300 px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-black/20">
+        <form id="cast-form" class="cast-form">
+            <label for="question">占问事项</label>
+            <textarea id="question" name="question" rows="3" maxlength="1000" required></textarea>
+            <fieldset class="cast-method">
+                <legend>起卦方式</legend>
+                <label><input name="method" type="radio" value="coins" checked> 三枚铜钱</label>
+                <label><input name="method" type="radio" value="dayan"> 大衍筮法</label>
+            </fieldset>
+            <p id="cast-error" class="cast-error" role="alert" hidden></p>
+            <div class="cast-actions">
+                <button id="cast-submit" class="cast-primary" type="submit">摇初爻</button>
+                <button id="auto-roll" class="cast-primary cast-secondary" type="submit">自动摇六爻</button>
             </div>
-        </div>
-
-        <!-- 卦象选择 -->
-        <div class="space-y-4">
-            <h2 id="hexagram-heading" class="text-lg font-medium text-gray-700">摇卦</h2>
-            <div id="dayan-result" class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 space-y-2" role="status" hidden>
-                <p>已带回大衍筮法起卦结果，六爻按自下而上的顺序填入。</p>
-                <p id="dayan-gua-links" class="flex flex-wrap gap-x-4 gap-y-1"></p>
-            </div>
-            <div id="hexagrams-list" class="space-y-3">
-                <!-- 卦爻将通过 JavaScript 动态生成 -->
-            </div>
-        </div>
-
-        <!-- 起卦按钮 -->
-        <div class="pt-4">
-            <button id="startDivination" class="w-full py-3 bg-white text-black border border-black font-bold rounded-xl shadow-lg hover:bg-gray-100 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-black/20">
-                起卦
-            </button>
-        </div>
-    </div>
-
-    <!-- 弹窗（用于提示信息） -->
-    <div id="messageBox" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center transition-opacity duration-300">
-        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm mx-auto text-center">
-            <p id="messageText" class="text-lg font-semibold text-gray-800 mb-4"></p>
-            <button id="closeButton" class="bg-white text-black border border-black px-4 py-2 rounded-lg hover:bg-gray-100">确定</button>
-        </div>
-    </div>
-    </main>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const GUA_YAO_OPTIONS = [
-                { value: "0", text: "======= 请选择 ======= " },
-                { value: "6", text: "没有花 【字 字 字】（太阴）" },
-                { value: "7", text: "一个花 【花 字 字】（少阳）" },
-                { value: "8", text: "两个花 【花 花 字】（少阴）" },
-                { value: "9", text: "三个花 【花 花 花】（太阳）" }
-            ];
-
-            const hexagramsList = document.getElementById('hexagrams-list');
-            const hexagramHeading = document.getElementById('hexagram-heading');
-            const dayanResult = document.getElementById('dayan-result');
-            const params = new URLSearchParams(window.location.search);
-            const dayan = params.get('dayan') ?? '';
-            const imported = /^[6-9]{6}$/.test(dayan);
-            const epoch = params.get('castTime') ?? '';
-            const castingDate = imported && /^\d{13}$/.test(epoch) ? new Date(Number(epoch)) : new Date();
-            const yaoOptions = imported ? GUA_YAO_OPTIONS.map(option => {
-                const value = Number(option.value);
-                if (!value) return option;
-                const suffix = isMoving(value) ? '（动爻）' : '';
-                return { ...option, text: `${value} · ${LINE_NAMES[value]}${suffix}` };
-            }) : GUA_YAO_OPTIONS;
-            const messageBox    = document.getElementById('messageBox');
-            const messageText   = document.getElementById('messageText');
-            const closeButton   = document.getElementById('closeButton');
-            
-            // 存储卦象选择结果
-            let hexagramSelections = {};
-
-            // 动态生成六爻选择界面
-            const yaos = imported ? POSITIONS : ['第一次摇卦', '第二次摇卦', '第三次摇卦', '第四次摇卦', '第五次摇卦', '第六次摇卦'];
-            yaos.forEach((yaoName, index) => {
-                const yaoDiv = document.createElement('div');
-                yaoDiv.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
-                yaoDiv.innerHTML = `
-                    <label class="text-gray-600 text-sm font-medium">${yaoName}</label>
-                    <div class="relative w-72">
-                        <select id="yao-${index}" class="appearance-none w-full cursor-pointer rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-black/20">
-                            ${yaoOptions.map(option => `<option value="${option.value}">${option.text}</option>`).join('')}
-                        </select>
+            <div id="coin-stage" class="coin-stage" hidden>
+                <div class="coin-motion">
+                    <div class="coin-tray" aria-hidden="true">
+                        <span class="coin">
+                            <span class="coin-shadow"></span>
+                            <span class="coin-flight"><span class="coin-disc">
+                                <span class="coin-face coin-front"></span>
+                                <span class="coin-face coin-back"></span>
+                            </span></span>
+                        </span>
+                        <span class="coin">
+                            <span class="coin-shadow"></span>
+                            <span class="coin-flight"><span class="coin-disc">
+                                <span class="coin-face coin-front"></span>
+                                <span class="coin-face coin-back"></span>
+                            </span></span>
+                        </span>
+                        <span class="coin">
+                            <span class="coin-shadow"></span>
+                            <span class="coin-flight"><span class="coin-disc">
+                                <span class="coin-face coin-front"></span>
+                                <span class="coin-face coin-back"></span>
+                            </span></span>
+                        </span>
                     </div>
-                `;
-                hexagramsList.appendChild(yaoDiv);
+                    <p id="coin-status" class="coin-status" role="status"></p>
+                </div>
+                <ol id="coin-record" class="coin-record" aria-label="六爻记录" role="list" reversed></ol>
+            </div>
+            <details id="manual-entry">
+                <summary>手动录入已有六爻</summary>
+                <label for="manual-time">起卦时间（北京）</label>
+                <input type="datetime-local" id="manual-time" step="1">
+                <div id="manual-lines" class="manual-lines"></div>
+                <button id="manual-chart" type="button">显示图片</button>
+            </details>
+        </form>
 
-                // 监听选择变化并更新状态
-                const selectElement = yaoDiv.querySelector('select');
-                if (imported) selectElement.value = dayan[index];
-                selectElement.addEventListener('change', (e) => {
-                    hexagramSelections[yaoName] = e.target.value;
-                    if (imported) {
-                        dayanResult.hidden = true;
-                        hexagramHeading.textContent = '卦爻';
-                    }
-                });
-            });
-
-            if (imported) {
-                hexagramHeading.textContent = '卦爻结果';
-                const lines = Array.from(dayan, Number);
-                const links = document.getElementById('dayan-gua-links');
-                for (const changed of [false, true]) {
-                    const { name, number } = getHexagram(lines, changed);
-                    const link = document.createElement('a');
-                    link.href = `../../../hexagrams/${number}.html`;
-                    link.className = 'underline';
-                    link.textContent = `${changed ? '变卦' : '本卦'} ${name}卦 ↗`;
-                    links.append(link);
-                }
-                dayanResult.hidden = false;
-            }
-
-            // 初始化 flatpickr 日期时间选择器
-            const flatpickrInstance = flatpickr("#datetimePicker", {
-                enableTime: true,
-                dateFormat: "Y-m-d H:i",
-                defaultDate: castingDate,
-                locale: 'zh'
-            });
-
-            // 起卦按钮点击事件
-            document.getElementById('startDivination').addEventListener('click', () => {
-                const time = flatpickrInstance.selectedDates[0];
-                const selections = Array.from(document.querySelectorAll('#hexagrams-list select')).map(select => ({
-                    yao: select.closest('.flex').querySelector('label').textContent,
-                    value: select.value
-                }));
-
-                // 验证所有卦爻是否都已选择
-                const isComplete = selections.every(sel => sel.value !== '0');
-                if (!isComplete) {
-                    showMessage('请完整选择所有六个卦爻。');
-                    return;
-                }
-                
-                // 将数据组合成一个对象
-                const divinationData = {
-                    divineTime: flatpickr.formatDate(time, "Y-m-d\\TH:i"),
-                    data: selections.map(option => option.value).join('')
-                };
-
-                console.log("起卦数据:", divinationData);
-                showMessage('起卦成功！\n' + JSON.stringify(divinationData, null, 2));
-            });
-
-            // 显示消息弹窗
-            function showMessage(msg) {
-                messageText.textContent = msg;
-                messageBox.classList.remove('hidden');
-                messageBox.classList.add('flex');
-            }
-
-            // 关闭弹窗
-            closeButton.addEventListener('click', () => {
-                messageBox.classList.add('hidden');
-                messageBox.classList.remove('flex');
-            });
-        });
-    </script>
-    <script src="../../../scripts/main.js"></script>
-    <script src="../../../../js/common.js"></script>
+        <img id="chart-image" alt="本次起卦结果" hidden>
+    </main>
 </body>
 </html>

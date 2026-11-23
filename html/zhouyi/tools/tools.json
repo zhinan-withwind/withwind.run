@@ -94,5 +94,13 @@
     "href": "fate/auspicious/",
     "enabled": true,
     "order": 12
+  },
+  {
+    "id": "divine-liuyao",
+    "name": "六爻起卦",
+    "description": "大衍筮法、三枚铜钱及手动录入，查看完整纳甲盘。",
+    "href": "divine/liuyao/",
+    "enabled": true,
+    "order": 13
   }
 ]

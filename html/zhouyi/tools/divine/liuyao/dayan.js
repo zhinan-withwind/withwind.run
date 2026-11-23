@@ -3,47 +3,15 @@
 const STALKS = Array.from({ length: 50 }, (_, index) => index);
 const TAIJI = STALKS[49];
 
-function countFours(pile) {
-    // 整除时将最后一组四根作为余数。
-    const remainder = pile.length % 4 || 4;
-    return { grouped: pile.slice(0, -remainder), odd: pile.slice(-remainder) };
-}
-
-function change(input, random) {
-    // 左堆至少一根，右堆挂一后也至少留一根。
-    const split = 1 + Math.floor(random() * (input.length - 2));
-    const left = input.slice(0, split);
-    const hung = input[split];
-    const right = input.slice(split + 1);
-    const leftCount = countFours(left);
-    const rightCount = countFours(right);
-    const removed = [...leftCount.odd, hung, ...rightCount.odd];
-    const remaining = [...leftCount.grouped, ...rightCount.grouped];
-    return { input, left, right, hung, leftCount, rightCount, removed, remaining };
-}
-
-function cast(random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) {
-    const active = STALKS.slice(0, -1);
-    const rounds = [];
-    const values = [];
+function cast() {
+    const { lines: values, rounds } = castDayan(drawRandom);
     const frames = [{ phase: "ready" }, { phase: "reserve" }];
-
-    for (let line = 0; line < 6; line++) {
-        let input = active;
-        let filed = [];
-        for (let turn = 0; turn < 3; turn++) {
-            const round = { ...change(input, random), line, turn, filed, index: rounds.length };
-            rounds.push(round);
-            if (round.index > 0) frames.push({ phase: "merge", round });
-            for (const phase of ["split", "hang", "left", "right", "return"]) {
-                frames.push({ phase, round });
-            }
-            input = round.remaining;
-            filed = [...filed, round.removed];
+    for (const round of rounds) {
+        if (round.index > 0) frames.push({ phase: "merge", round });
+        for (const phase of ["split", "hang", "left", "right", "return"]) {
+            frames.push({ phase, round });
         }
-        const value = input.length / 4;
-        values.push(value);
-        frames.push({ phase: "line", round: rounds.at(-1), value });
+        if (round.turn === 2) frames.push({ phase: "line", round, value: values[round.line] });
     }
     return { frames, rounds, values };
 }
@@ -270,7 +238,11 @@ function render(frame, session) {
     }
 }
 
+const incomingQuestion = new URLSearchParams(location.hash.slice(1)).get("question")?.trim().slice(0, 1000);
+if (incomingQuestion) history.replaceState({ question: incomingQuestion }, "", location.pathname + location.search);
+
 async function startCast() {
+    if (elements.start.disabled) return;
     const castTime = Date.now();
     elements.start.disabled = true;
     elements.start.textContent = "起卦中…";
@@ -284,8 +256,9 @@ async function startCast() {
     }
 
     const returnUrl = new URL("index.html", window.location.href);
-    returnUrl.searchParams.set("dayan", session.values.join(""));
-    returnUrl.searchParams.set("castTime", String(castTime));
+    const returnData = new URLSearchParams({ dayan: session.values.join(""), castTime: String(castTime) });
+    if (history.state?.question) returnData.set("question", history.state.question);
+    returnUrl.hash = returnData.toString();
     elements["return-link"].href = returnUrl.href;
     elements.start.textContent = "起卦完成，正在返回…";
     const title = elements["record-title"];
@@ -302,3 +275,4 @@ async function startCast() {
 elements.start.addEventListener("click", startCast);
 elements["record-title"].tabIndex = -1;
 render({ phase: "ready" }, { values: [], rounds: [] });
+if (incomingQuestion) startCast();
