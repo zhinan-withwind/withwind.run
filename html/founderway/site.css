@@ -126,9 +126,9 @@ nav a:hover:after, nav [aria-current]:after { transform: scaleX(1); }
 .training { color: white; background: #172923; }
 .training img { object-position: 74% center; }
 .training:before { background: linear-gradient(180deg, #071819bb, #07181969 32%, transparent 60%); }
-.model-card { background: linear-gradient(145deg, #f0f4f6, #d5e3ee); }
+.model-card { display: flex; flex-direction: column; background: linear-gradient(145deg, #f0f4f6, #d5e3ee); }
 .model-card img {
-  width: 76%; height: 66%; position: absolute; bottom: 0; left: 12%; object-fit: contain;
+  order: 1; flex: 1; min-height: 0; margin-block: 8px 10px; object-fit: contain;
   filter: drop-shadow(0 10px 9px #122c4836);
 }
 .model-card span { color: var(--jade); }
@@ -191,11 +191,16 @@ textarea {
 .syllabus { background: white; padding: clamp(22px, 2.6vw, 40px); border-radius: 10px; }
 .syllabus ol { margin: 0; }
 .model { color: white; background: radial-gradient(ellipse at 72% 55%, #295567, #092136 72%); overflow: hidden; }
-.model-layout { padding-block: clamp(38px, 4vw, 85px); grid-template-columns: 39% 1fr; gap: 2%; }
+.model-layout { padding-block: clamp(38px, 4vw, 85px); grid-template-columns: 39% 1fr; gap: 0 2%; }
+.model-layout > :first-child { align-self: end; }
+.model-layout > :last-child { align-self: start; }
 .model .overline { color: #ffdc9f; }
 .model .body-text { color: #e4e9ed; }
 .model .actions { margin-top: 30px; }
-.temple { width: 110%; margin-left: -2%; filter: drop-shadow(0 14px 11px #04142b65); }
+.disc { grid-area: 1 / 2 / 3; width: min(100%, 700px, 72svh); justify-self: center; text-align: center; cursor: zoom-in; }
+.disc img { filter: drop-shadow(0 14px 11px #04142b65); }
+.disc span { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; }
+.disc:hover span { text-decoration: underline; text-underline-offset: 4px; }
 @keyframes enter { from { opacity: .45; transform: translateY(5px); } }
 .band {
   padding-block: clamp(60px, 6.5vw, 110px); color: white;
@@ -333,7 +338,6 @@ footer { background: #151f27; color: #c2cbd0; font-size: 14px; }
   .conversation img, .slide img { object-position: 65% center; }
   .course-layout, .about { gap: 5%; }
   .story h3 { font-size: 19px; }
-  .model-card img { width: 84%; left: 8%; height: 62%; }
 }
 @media (max-width: 1020px) {
   :root { --bar: 68px; }
@@ -403,7 +407,6 @@ footer { background: #151f27; color: #c2cbd0; font-size: 14px; }
   .showcase { grid-template-columns: 1fr; gap: 9px; padding: 9px 0 0; }
   .showcase a { height: clamp(342px, 91vw, 440px); padding-top: 30px; }
   .showcase p { margin: 5px 0 10px; font-size: 15px; }
-  .model-card img { width: 96%; left: 2%; height: 62%; }
   .stories, .shelf, .pair, .paths, .course-layout, .experience, .entries, .model-layout, .about { grid-template-columns: 1fr; }
   .stories, .shelf { gap: 33px; }
   .story .season { margin-bottom: 12px; }
@@ -413,8 +416,11 @@ footer { background: #151f27; color: #c2cbd0; font-size: 14px; }
   .conversation:before { background: linear-gradient(#30241c 0 46%, transparent 60%); }
   .conversation .wrap { padding-top: 35px; }
   .conversation h2 { font-size: 25px; }
-  .model-layout, .about, .course-layout { gap: 25px; padding-block: 42px; }
-  .temple { width: 112%; margin-left: -6%; }
+  .about, .course-layout { gap: 25px; padding-block: 42px; }
+  .model-layout { gap: 0; padding-block: 28px 42px; }
+  .model-layout > :first-child { text-align: center; }
+  .model h1 { margin: 6px 0; }
+  .disc { grid-area: auto; margin-bottom: 24px; }
   .about img { max-height: 350px; min-height: 220px; order: 2; object-position: 50% 63%; }
   .stages { display: grid; grid-template-columns: repeat(4, 1fr); }
   .stages button { white-space: nowrap; justify-content: center; padding: 12px 0; font-size: 15px; }
