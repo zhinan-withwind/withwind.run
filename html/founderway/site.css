@@ -62,8 +62,8 @@ svg {
 .brand img { width: clamp(44px, 3.7vw, 55px); }
 .brand span { font: 900 clamp(21px, 1.65vw, 26px)/1.25 var(--song); letter-spacing: .08em; }
 .brand small {
-  display: block; text-transform: uppercase; color: #3d5e53;
-  font: 500 .324em/1.4 Georgia, serif; letter-spacing: .064em; margin-top: 4px;
+  display: block; color: #3d5e53;
+  font: 500 .38em/1.4 Georgia, serif; letter-spacing: .04em; margin-top: 4px;
 }
 nav { display: flex; gap: clamp(26px, 3.1vw, 58px); height: 100%; }
 nav a {
@@ -157,7 +157,7 @@ nav a[aria-current]:after, nav a:hover:after { transform: scaleX(1); }
 .syllabus li span { margin-left: auto; white-space: nowrap; font-size: 15px; color: #425e55; }
 .syllabus p { margin-top: 20px; color: #5c6c63; font-size: 13px; }
 
-.model { background: linear-gradient(165deg, #051f28, #0b3039 68%, #0e2734); overflow: hidden; color: var(--paper); }
+.model { background: linear-gradient(165deg, #051f28, #073749 60%, #143b4a); overflow: hidden; color: var(--paper); }
 .model-layout { gap: 1%; padding-block: clamp(60px, 6vw, 108px); }
 .model .overline { color: #efce98; }
 .model .body-text { color: #d0dfdb; }
@@ -165,7 +165,7 @@ nav a[aria-current]:after, nav a:hover:after { transform: scaleX(1); }
 .model .btn { background: #f3d6a5; color: #12332e; }
 .text-link { gap: 5px; font-size: 15px; }
 .temple {
-  width: 111%; margin-left: -2%; mask-image: radial-gradient(ellipse 56% 50%, black 70%, transparent 100%);
+  width: 111%; margin-left: -2%; mask-image: radial-gradient(ellipse 50% 50%, black 92%, transparent 100%);
 }
 .temple img { transition: transform .8s; }
 .about { grid-template-columns: 42% 1fr; }
@@ -239,7 +239,7 @@ textarea {
   .brand { gap: 7px; }
   .brand img { width: 37px; }
   .brand span { font-size: clamp(16px, 4.4vw, 20px); letter-spacing: .05em; }
-  .brand small { font-size: .314em; margin-top: 2px; }
+  .brand small { font-size: .37em; margin-top: 2px; }
   .btn.compact { font-size: 13px; min-height: 36px; padding: 0 11px; letter-spacing: .02em; gap: 6px; }
   #menu { width: 29px; }
   .hero { display: block; min-height: 0; background: #fbf3e5; }
