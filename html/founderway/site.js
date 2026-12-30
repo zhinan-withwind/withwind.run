@@ -113,7 +113,12 @@ document.querySelectorAll('[data-switch]').forEach(group => {
     for (const button of choices) button.setAttribute('aria-pressed', button.dataset.choice === id);
     for (const panel of panels) panel.hidden = panel.id !== id;
   }
-  for (const button of choices) button.onclick = () => select(button.dataset.choice);
+  for (const button of choices) button.onclick = () => {
+    select(button.dataset.choice);
+    if (group.id === 'angles' && matchMedia('(max-width: 740px)').matches) {
+      document.getElementById(button.dataset.choice).scrollIntoView({ block: 'nearest' });
+    }
+  };
   select([...panels].find(containsTerm)?.id || choices[0].dataset.choice);
 });
 
