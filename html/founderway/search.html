@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fcfbf7">
-  <meta name="description" content="检索教练文库、课程和建道学院介绍。">
-  <title>站内搜索｜建道国际教练学院</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="檢索教練文庫、課程和建道(國際)教練學院介紹。">
+  <title>站內搜尋｜建道(國際)教練學院</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="site.css">
   <script defer src="search-index.js"></script><script defer src="site.js"></script>
@@ -16,38 +16,49 @@
     <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
     <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
-    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></symbol>
     <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
   </svg>
   <header class="masthead">
     <div class="wrap bar">
-      <a class="brand" href="index.html" aria-label="建道国际教练学院首页">
+      <a class="brand" href="index.html" aria-label="建道(國際)教練學院首頁">
         <img src="assets/mark.svg" width="50" height="50" alt="">
-        <span>建道国际教练学院<small lang="en">Founder Way International Coaching Academy</small></span>
+        <span>建道(國際)教練學院<small lang="en">Founder Way International Coaching Academy</small></span>
       </a>
-      <nav id="navigation" aria-label="主导航"><a href="index.html">首页</a><a href="about.html">走进建道</a><a href="coaching.html">教练之道</a><a href="model.html">生命体模型</a><a href="courses.html">成长学院</a><a href="business.html">经营智慧</a><a href="library.html">教练文库</a></nav>
+      <nav id="navigation" aria-label="主導航"><a href="index.html">首頁</a><a href="about.html">走進建道</a><a href="coaching.html">教練之道</a><a href="model.html">生命體模型</a><a href="courses.html">成長學院</a><a href="business.html">經營智慧</a><a href="library.html">教練文庫</a></nav>
       <div class="nav-tools">
-        <a class="search-link" href="search.html" aria-label="搜索本站"><svg><use href="#magnify"/></svg></a>
-        <a class="btn compact" href="experience.html">教练体验<svg><use href="#out"/></svg></a>
-        <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="切换导航"><span></span><span></span></button>
+        <a class="search-link" href="search.html" aria-label="搜尋本站"><svg><use href="#magnify"/></svg></a>
+        <a class="btn compact" href="experience.html">教練體驗<svg><use href="#out"/></svg></a>
+        <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="切換導航"><span></span><span></span></button>
       </div>
     </div>
   </header>
 
   <main id="main">
     <section class="band"><div class="wrap">
-      <p class="overline">站内搜索</p><h1>今天，您想了解什么？</h1>
+      <p class="overline">站內搜尋</p><h1>今天，您想了解什麼？</h1>
       <form class="finder" role="search" action="search.html">
       <svg aria-hidden="true"><use href="#magnify"/></svg>
-      <input type="search" name="q" autocomplete="off" aria-label="搜索网站" placeholder="搜索文章、课程或关键词" maxlength="80">
-      <button class="btn">搜索</button></form></div></section>
+      <input type="search" name="q" autocomplete="off" aria-label="搜尋網站" placeholder="搜尋文章、課程或關鍵詞" maxlength="80">
+      <button class="btn">搜尋</button></form></div></section>
     <section class="wrap results space">
-      <div class="quick">试试搜索
-       <a href="search.html?q=授权">授权</a><a href="search.html?q=提问">提问</a><a href="search.html?q=顾客">顾客</a><a href="search.html?q=财务">财务</a><a href="search.html?q=生命体模型">生命体模型</a>
+      <div class="quick">試試搜尋
+       <a href="search.html?q=授權">授權</a><a href="search.html?q=提問">提問</a><a href="search.html?q=顧客">顧客</a><a href="search.html?q=財務">財務</a><a href="search.html?q=生命體模型">生命體模型</a>
       </div>
-      <h2 id="count" role="status">推荐阅读</h2>
+      <h2 id="count" role="status">推薦閱讀</h2>
       <div id="hits"></div>
     </section></main>
-  <footer><div class="wrap"><span>© 建道国际教练学院</span><a href="#top">回到顶部 <svg aria-hidden="true"><use href="#next"/></svg></a></div></footer>
+  <footer>
+    <div class="wrap">
+      <div class="foot-links">
+        <a href="index.html" class="wordmark" lang="en">Founder Way</a>
+        <div><h3>關於學院</h3><a href="about.html">走進建道</a><a href="coaching.html">教練之道</a></div>
+        <div><h3>課程與方法</h3><a href="courses.html">成長學院</a><a href="model.html">生命體模型</a></div>
+        <div><h3>閱讀與實踐</h3><a href="business.html">經營智慧</a><a href="library.html">教練文庫</a></div>
+        <a class="btn outline" href="experience.html">教練體驗 <svg aria-hidden="true"><use href="#next"/></svg></a>
+      </div>
+      <div class="foot-base"><span>© 建道(國際)教練學院</span><a href="#top">回到頂部 <svg aria-hidden="true"><use href="#next"/></svg></a></div>
+    </div>
+  </footer>
 </body>
 </html>
